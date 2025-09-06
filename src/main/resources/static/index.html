@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Descargar Facturas DIAN</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f9;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 350px;
+            text-align: center;
+        }
+        h2 {
+            margin-bottom: 1rem;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .message {
+            margin-top: 1rem;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+        }
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Paso 2: Descargar Facturas</h2>
+    <input type="text" id="nit" placeholder="NIT de la Empresa (para la descarga)">
+    <input type="text" id="tokenUrl" placeholder="URL del Token (del correo)">
+    <input type="date" id="startDate">
+    <input type="date" id="endDate">
+    <button onclick="downloadInvoices()">📥 Descargar Facturas</button>
+    <div id="message" class="message"></div>
+</div>
+
+<script>
+    async function downloadInvoices() {
+        const nit = document.getElementById("nit").value.trim();
+        const tokenUrl = document.getElementById("tokenUrl").value.trim();
+        const startDate = document.getElementById("startDate").value;
+        const endDate = document.getElementById("endDate").value;
+
+        const messageDiv = document.getElementById("message");
+        messageDiv.textContent = "";
+        messageDiv.className = "message";
+
+        if (!nit || !tokenUrl || !startDate || !endDate) {
+            messageDiv.textContent = "⚠️ Todos los campos son obligatorios.";
+            messageDiv.classList.add("error");
+            return;
+        }
+
+        try {
+            const response = await fetch("/api/dian/download-invoices", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nit, tokenUrl, startDate, endDate })
+            });
+
+            if (!response.ok) {
+                throw new Error("Error HTTP " + response.status);
+            }
+
+            const result = await response.json();
+            if (result.success) {
+                messageDiv.textContent = "✅ " + result.message;
+                messageDiv.classList.add("success");
+            } else {
+                messageDiv.textContent = "❌ " + result.message;
+                messageDiv.classList.add("error");
+            }
+        } catch (err) {
+            messageDiv.textContent = "❌ Error en la comunicación con el servidor: " + err.message;
+            messageDiv.classList.add("error");
+        }
+    }
+</script>
+</body>
+</html>
